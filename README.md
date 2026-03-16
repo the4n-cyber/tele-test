@@ -1,33 +1,135 @@
-# telegram-phone-number-checker
+# Telegram Phone Number Checker
 
-This script lets you check whether a specific phone number is connected to a Telegram account.
+A Python script to check if phone numbers are registered on Telegram and retrieve their public profile information.
 
-To run it, you need:
+## Features
 
-1. A Telegram account with an active phone number;
-2. Telegram 'API_ID' and 'API_HASH', which you can get by creating a developers account using this link: https://my.telegram.org/. Place these values in a .env file, along with the phone number of your Telegram account:
+- Check if phone numbers have Telegram accounts
+- Get public profile information (username, user ID, name)
+- Batch processing from file or command line input
+- Rate limiting to avoid API bans
+- Flood wait handling with automatic retry
+- Progress tracking and detailed results
 
-```
-API_ID=
-API_HASH=
-PHONE_NUMBER=
-```
+## Requirements
 
-## Installing Dependencies
+- Python 3.7+
+- Telegram API credentials
 
-This project uses [pipenv](https://pipenv.pypa.io/en/latest/#install-pipenv-today) to manage dependencies. Install pipenv on your machine, and then this project's dependencies can be installed like so:
+## Installation
 
-```sh
-pipenv install
-```
+1. Clone or download this repository
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+## Setup
+
+1. **Get Telegram API credentials:**
+   - Go to https://my.telegram.org/
+   - Sign in with your phone number
+   - Create a new application
+   - Copy the `API ID` and `API Hash`
+
+2. **Create environment file:**
+   ```bash
+   cp .env.example .env
+   ```
+   
+3. **Edit `.env` file** with your credentials:
+   ```env
+   API_ID=your_api_id_here
+   API_HASH=your_api_hash_here
+   PHONE_NUMBER=your_phone_number_here
+   ```
 
 ## Usage
-```sh
-pipenv run python telegram-phone-validation.py
+
+### Option 1: Interactive input
+```bash
+python telegram-phone-validation.py
+```
+Then enter phone numbers when prompted (space separated).
+
+### Option 2: File input
+```bash
+python telegram-phone-validation.py -f phones.txt
 ```
 
-You can expect the following possible responses:
+Create `phones.txt` with one phone number per line:
+```
++1234567890
++9876543210
++1122334455
+```
 
-1. If available, you will receive the Telegram Username that is connected with this number.
-2. 'Response detected, but no user name returned by the API for the number: {phone_number}'. This means that it looks like the number was used to create a Telegram account but the user did not choose a Telegram Username. It is optional to create a Username on Telegram.
-3. 'ERROR: there was no response for the phone number: {phone_number}': There can be several reasons for this response. Either the phone number has not been used to create a Telegram account. Or: The phone number is connected to a Telegram account but the user has restricted the option to find him/her via the phone number. Or: another error occurred.
+### Option 3: Custom delay
+```bash
+python telegram-phone-validation.py -f phones.txt -d 5
+```
+Use 5-second delay between requests (default: 3 seconds).
+
+## Phone Number Format
+
+Use international format with country code:
+- ✅ `+1234567890`
+- ✅ `+441234567890`
+- ✅ `+919876543210`
+
+## Output Examples
+
+```
+[+] Checking 3 phone numbers...
+[+] [1/3] Checking +1234567890
+[+] [2/3] Checking +9876543210
+[+] [3/3] Checking +1122334455
+
+==================================================
+Results: 2 successful, 1 failed
+==================================================
+✓ +1234567890 -> EXISTS (ID: 123456789, Username: @username1)
+✓ +9876543210 -> EXISTS (ID: 987654321, Username: N/A)
+✗ +1122334455 -> NOT FOUND
+```
+
+## Rate Limiting
+
+- Default delay: 3 seconds between requests
+- Automatic flood wait handling (max 5 minutes)
+- Script stops on flood wait to avoid bans
+- Use `-d` flag to adjust delay
+
+## Error Handling
+
+- Invalid phone numbers are skipped
+- File reading errors are reported
+- Telegram API errors are handled gracefully
+- Progress tracking shows successful/failed checks
+
+## Security Notes
+
+- This script only checks public registration status
+- It cannot access private messages or account data
+- Requires your own Telegram API credentials
+- Follows Telegram's Terms of Service
+- Use responsibly and legally
+
+## Troubleshooting
+
+### "Missing required environment variables"
+Make sure your `.env` file is properly configured with all three values.
+
+### "Flood wait detected"
+Telegram is rate-limiting your requests. Wait longer or increase delay with `-d` flag.
+
+### "Failed to initialize Telegram client"
+Check your API credentials and internet connection.
+
+## Legal Disclaimer
+
+This tool is for educational and legitimate security research purposes only. Users are responsible for complying with applicable laws and Telegram's Terms of Service. Do not use for unauthorized access or harassment.
+
+## License
+
+MIT License - see LICENSE file for details.
